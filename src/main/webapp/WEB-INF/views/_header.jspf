@@ -1,0 +1,54 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%-- Shared page top. Before including, set: pageTitle, and nav (dashboard|events|categories|venues|reservations|tickets|check|payments|users|organizers|participants|profile). --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><c:out value="${pageTitle}"/> · EventMasterDZ</title>
+    <link rel="stylesheet" href="${ctx}/assets/app.css?v=6">
+</head>
+<body>
+<div class="shell">
+    <nav class="sidebar" aria-label="Main">
+        <div class="brand">EventMaster<span>DZ</span></div>
+        <a href="${ctx}/dashboard" class="${nav == 'dashboard' ? 'active' : ''}">Dashboard</a>
+        <div class="nav-label">Catalogue</div>
+        <a href="${ctx}/events" class="${nav == 'events' ? 'active' : ''}">${currentUser.admin ? 'Events' : 'My events'}</a>
+        <a href="${ctx}/categories" class="${nav == 'categories' ? 'active' : ''}">Categories</a>
+        <a href="${ctx}/venues" class="${nav == 'venues' ? 'active' : ''}">Venues</a>
+        <div class="nav-label">Bookings</div>
+        <a href="${ctx}/reservations" class="${nav == 'reservations' ? 'active' : ''}">Reservations</a>
+        <a href="${ctx}/tickets" class="${nav == 'tickets' ? 'active' : ''}">Tickets</a>
+        <a href="${ctx}/tickets/check" class="${nav == 'check' ? 'active' : ''}">Check a ticket</a>
+        <a href="${ctx}/payments" class="${nav == 'payments' ? 'active' : ''}">Payments</a>
+        <a href="${ctx}/participants" class="${nav == 'participants' ? 'active' : ''}">Participants</a>
+        <div class="nav-label">Insights</div>
+        <a href="${ctx}/reports" class="${nav == 'reports' ? 'active' : ''}">Reports</a>
+        <a href="${ctx}/notifications" class="${nav == 'notifications' ? 'active' : ''}">Notifications<c:if test="${unreadNotifications > 0}"> <span class="nav-badge" aria-label="${unreadNotifications} unread">${unreadNotifications}</span></c:if></a>
+        <c:if test="${currentUser.admin}">
+            <div class="nav-label">Accounts</div>
+            <a href="${ctx}/admin/users" class="${nav == 'users' ? 'active' : ''}">Users</a>
+            <a href="${ctx}/admin/organizers" class="${nav == 'organizers' ? 'active' : ''}">Organizers</a>
+            <a href="${ctx}/admin/participants" class="${nav == 'participant accounts' ? 'active' : ''}">Participant accounts</a>
+        </c:if>
+        <div class="nav-label">Account</div>
+        <a href="${ctx}/profile" class="${nav == 'profile' ? 'active' : ''}">My profile</a>
+        <div class="sidebar-footer">
+            <div class="who"><c:out value="${currentUser.fullName}"/></div>
+            <div class="role"><c:out value="${currentUser.role.label}"/></div>
+            <form method="post" action="${ctx}/logout">
+                <input type="hidden" name="_csrf" value="${sessionScope.csrf}">
+                <button type="submit" class="btn btn-ghost btn-sm">Log out</button>
+            </form>
+        </div>
+    </nav>
+    <main class="main">
+        <c:if test="${not empty sessionScope.flashMessage}">
+            <div class="alert alert-${sessionScope.flashType}" role="status"><c:out value="${sessionScope.flashMessage}"/></div>
+            <c:remove var="flashMessage" scope="session"/>
+            <c:remove var="flashType" scope="session"/>
+        </c:if>
